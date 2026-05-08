@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pic Four You</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Outfit', sans-serif; }
+    .strip-shadow { box-shadow: 4px 4px 20px rgba(0,0,0,0.3); }
+    .template-btn.active { ring: 3px; outline: 3px solid #f472b6; outline-offset: 2px; }
+    .capture-flash { animation: flash 0.3s ease-out; }
+    @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .floating { animation: float 3s ease-in-out infinite; }
+    .gradient-border { background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4); padding: 3px; border-radius: 12px; }
+    .modal-overlay { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+    .modal-content { animation: slideUp 0.3s ease-out; }
+    @keyframes slideUp { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+    
+    /* Light mode styles */
+    body.light-mode {
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    body.light-mode header {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-color: rgba(229, 231, 235, 0.5);
+    }
+    body.light-mode #permission-banner {
+      background-color: rgba(254, 243, 199, 0.1);
+      border-color: rgba(253, 224, 71, 0.3);
+    }
+    body.light-mode #share-modal {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+    body.light-mode .bg-gray-950,
+    body.light-mode .bg-gray-900,
+    body.light-mode .bg-gray-800 {
+      background-color: #f3f4f6;
+    }
+    body.light-mode .bg-gray-900\/50,
+    body.light-mode .bg-gray-800\/50 {
+      background-color: rgba(243, 244, 246, 0.5);
+    }
+    body.light-mode .border-gray-800,
+    body.light-mode .border-gray-800\/50 {
+      border-color: #d1d5db;
+    }
+    body.light-mode .border-gray-700 {
+      border-color: #e5e7eb;
+    }
+    body.light-mode .text-gray-400 {
+      color: #6b7280;
+    }
+    body.light-mode .text-gray-300 {
+      color: #4b5563;
+    }
+    body.light-mode .text-gray-200 {
+      color: #1f2937;
+    }
+    body.light-mode .text-white {
+      color: #111827;
+    }
+    body.light-mode #no-camera {
+      background-color: #f3f4f6;
+    }
+    body.light-mode #camera-feed {
+      background-color: #f9fafb;
+    }
+    body.light-mode .modal-content {
+      background-color: #f3f4f6;
+      border-color: #d1d5db;
+    }
+    body.light-mode .gradient-border {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto bg-gray-950 text-white">
+  <div id="app" class="w-full h-full flex flex-col">
+   <!-- Header -->
+   <header class="w-full py-4 sm:py-5 px-3 sm:px-6 flex items-center justify-between border-b border-gray-800/50 bg-gray-950/80 backdrop-blur-sm sticky top-0 z-50">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center flex-shrink-0">
+      <i data-lucide="camera" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+     </div>
+     <h1 id="site-title" class="text-base sm:text-xl font-bold bg-gradient-to-r from-pink-400 to-violet-400 bg-clip-text text-transparent truncate">Pic Four You '26</h1>
+    </div>
+    <div class="flex items-center gap-3 sm:gap-4">
+     <p id="tagline" class="hidden sm:block text-xs sm:text-sm text-gray-400 font-light truncate">Capture moments, create memories</p><button onclick="toggleTheme()" id="theme-toggle" class="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition text-gray-300 hover:text-white flex-shrink-0" title="Toggle dark/light mode"> <i data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i> </button>
+    </div>
+   </header><!-- Camera Permission Denied Banner -->
+   <div id="permission-banner" class="hidden w-full bg-amber-500/10 border-b border-amber-500/30 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-2">
+     <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 flex-shrink-0"></i> <span class="text-xs sm:text-sm text-amber-300">Camera access is needed</span>
+    </div><button onclick="requestCameraAgain()" class="px-3 sm:px-4 py-1 sm:py-1.5 bg-amber-500 text-gray-900 text-xs sm:text-sm font-semibold rounded-lg hover:bg-amber-400 transition flex-shrink-0"> Enable Camera </button>
+   </div><!-- Main Content -->
+   <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex flex-col lg:flex-row gap-4 sm:gap-6">
+    <!-- Left: Camera & Capture -->
+    <section class="flex-1 flex flex-col gap-3 sm:gap-4">
+     <div class="flex items-center justify-between">
+      <h2 class="text-base sm:text-lg font-semibold text-gray-200">📸 Photo Booth</h2><span id="photo-count" class="text-xs sm:text-sm text-gray-500">0 / 4 captured</span>
+     </div><!-- Camera View -->
+     <div class="gradient-border">
+      <div class="relative bg-gray-900 rounded-[9px] overflow-hidden aspect-[4/3]">
+       <video id="camera-feed" autoplay playsinline class="w-full h-full object-cover"></video>
+       <canvas id="snap-canvas" class="hidden"></canvas>
+       <div id="flash-overlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+       <div id="no-camera" class="absolute inset-0 flex flex-col items-center justify-center bg-gray-900 gap-3 px-4">
+        <div class="floating">
+         <i data-lucide="camera-off" class="w-10 sm:w-12 h-10 sm:h-12 text-gray-600"></i>
+        </div>
+        <p class="text-gray-500 text-xs sm:text-sm">Camera not available</p><button onclick="requestCameraAgain()" class="px-3 sm:px-4 py-2 bg-pink-600 text-white text-xs sm:text-sm rounded-lg hover:bg-pink-500 transition font-medium"> <i data-lucide="video" class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1"></i> Allow Camera </button>
+       </div>
+      </div>
+     </div><!-- Capture Controls -->
+     <div class="flex items-center justify-center gap-2 sm:gap-4 flex-wrap">
+      <button id="capture-btn" onclick="capturePhoto()" class="px-5 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-pink-600 to-violet-600 text-white font-semibold rounded-xl hover:from-pink-500 hover:to-violet-500 transition-all transform hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 text-xs sm:text-base" disabled> <i data-lucide="aperture" class="w-4 h-4 sm:w-5 sm:h-5 inline mr-2"></i>Capture </button> <button onclick="resetPhotos()" class="px-3 sm:px-4 py-2 sm:py-3 bg-gray-800 text-gray-300 rounded-xl hover:bg-gray-700 transition text-xs sm:text-sm"> <i data-lucide="rotate-ccw" class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1"></i> Reset </button>
+     </div><!-- Thumbnails -->
+     <div class="grid grid-cols-4 gap-2">
+      <div id="thumb-0" class="aspect-[3/4] bg-gray-800/50 border-2 border-dashed border-gray-700 rounded-lg flex items-center justify-center text-gray-600 text-xs overflow-hidden">
+       1
+      </div>
+      <div id="thumb-1" class="aspect-[3/4] bg-gray-800/50 border-2 border-dashed border-gray-700 rounded-lg flex items-center justify-center text-gray-600 text-xs overflow-hidden">
+       2
+      </div>
+      <div id="thumb-2" class="aspect-[3/4] bg-gray-800/50 border-2 border-dashed border-gray-700 rounded-lg flex items-center justify-center text-gray-600 text-xs overflow-hidden">
+       3
+      </div>
+      <div id="thumb-3" class="aspect-[3/4] bg-gray-800/50 border-2 border-dashed border-gray-700 rounded-lg flex items-center justify-center text-gray-600 text-xs overflow-hidden">
+       4
+      </div>
+     </div>
+    </section><!-- Right: Customization & Output -->
+    <section class="flex-1 flex flex-col gap-3 sm:gap-4 lg:max-w-md">
+     <h2 class="text-base sm:text-lg font-semibold text-gray-200">🎨 Customize Strip</h2><!-- Templates -->
+     <div class="bg-gray-900/50 rounded-xl p-3 sm:p-4 border border-gray-800">
+      <p class="text-xs sm:text-sm font-medium text-gray-400 mb-3">Premade Templates</p>
+      <div class="grid grid-cols-5 gap-1.5 sm:gap-2" id="template-grid">
+       <button onclick="applyTemplate('classic')" class="template-btn active flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="classic">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-white rounded-sm border"></div><span class="text-[8px] sm:text-[10px] text-gray-400">Classic</span> </button> <button onclick="applyTemplate('retro')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="retro">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-amber-100 rounded-sm border border-amber-300"></div><span class="text-[8px] sm:text-[10px] text-gray-400">Retro</span> </button> <button onclick="applyTemplate('film')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="film">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-gray-900 rounded-sm border-4 border-t-2 border-b-2 border-yellow-400 relative">
+         <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-yellow-400 rounded-full"></div>
+         <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-yellow-400 rounded-full"></div>
+        </div><span class="text-[8px] sm:text-[10px] text-gray-400">Film</span> </button> <button onclick="applyTemplate('polaroid')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="polaroid">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-yellow-50 rounded-sm border-2 border-yellow-100 relative">
+         <div class="absolute inset-0 flex flex-col">
+          <div class="flex-1 bg-gradient-to-br from-red-200 to-pink-200 rounded-sm m-0.5"></div>
+          <div class="h-1.5 sm:h-2 bg-yellow-50"></div>
+         </div>
+        </div><span class="text-[8px] sm:text-[10px] text-gray-400">Polaroid</span> </button> <button onclick="applyTemplate('noir')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="noir">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-gray-900 rounded-sm border border-gray-600"></div><span class="text-[8px] sm:text-[10px] text-gray-400">Noir</span> </button> <button onclick="applyTemplate('pink')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="pink">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-pink-200 rounded-sm border border-pink-300"></div><span class="text-[8px] sm:text-[10px] text-gray-400">Pink</span> </button> <button onclick="applyTemplate('neon')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="neon">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-gray-900 rounded-sm border border-cyan-400 shadow-lg shadow-cyan-400/30"></div><span class="text-[8px] sm:text-[10px] text-gray-400">Neon</span> </button> <button onclick="applyTemplate('vhs')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="vhs">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-indigo-900 rounded-sm border border-lime-400 relative">
+         <div class="absolute inset-0 opacity-30 bg-repeating-linear-gradient(0deg, transparent, transparent 1px, lime 1px, lime 2px)"></div>
+        </div><span class="text-[8px] sm:text-[10px] text-gray-400">VHS</span> </button> <button onclick="applyTemplate('glitch')" class="template-btn flex flex-col items-center gap-1 p-1.5 sm:p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition" data-tmpl="glitch">
+        <div class="w-6 h-9 sm:w-8 sm:h-12 bg-white rounded-sm border border-fuchsia-500 relative overflow-hidden">
+         <div class="absolute inset-0 bg-gradient-to-r from-cyan-400 to-fuchsia-500 opacity-40"></div>
+        </div><span class="text-[8px] sm:text-[10px] text-gray-400">Glitch</span> </button>
+      </div>
+     </div><!-- Custom Options -->
+     <div class="bg-gray-900/50 rounded-xl p-3 sm:p-4 border border-gray-800 space-y-2.5 sm:space-y-3">
+      <p class="text-xs sm:text-sm font-medium text-gray-400">Custom Design</p>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+       <label class="text-[11px] sm:text-xs text-gray-500 w-14 sm:w-20">Background</label> <input type="color" id="custom-bg" value="#ffffff" onchange="applyCustom()" class="w-8 h-8 rounded cursor-pointer border-0"> <label class="text-[11px] sm:text-xs text-gray-500 w-10 sm:w-16">Border</label> <input type="color" id="custom-border" value="#000000" onchange="applyCustom()" class="w-8 h-8 rounded cursor-pointer border-0">
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+       <label class="text-[11px] sm:text-xs text-gray-500 w-14 sm:w-20">Text Color</label> <input type="color" id="custom-text" value="#000000" onchange="applyCustom()" class="w-8 h-8 rounded cursor-pointer border-0">
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+       <label for="strip-label" class="text-[11px] sm:text-xs text-gray-500 w-14 sm:w-20">Label</label> <input type="text" id="strip-label" placeholder="Pic Four You" value="Pic Four You" oninput="renderStrip()" class="flex-1 min-w-[100px] bg-gray-800 border border-gray-700 rounded-lg px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-white placeholder-gray-500">
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+       <label class="text-[11px] sm:text-xs text-gray-500 w-14 sm:w-20">Filter</label> <select id="photo-filter" onchange="renderStrip()" class="flex-1 min-w-[120px] bg-gray-800 border border-gray-700 rounded-lg px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-white"> <option value="none">None</option> <option value="grayscale(100%)">B&amp;W</option> <option value="sepia(80%)">Sepia</option> <option value="contrast(130%)">High Contrast</option> <option value="saturate(150%)">Vivid</option> <option value="brightness(110%) contrast(90%)">Soft</option> </select>
+      </div>
+     </div><!-- Strip Preview -->
+     <div class="bg-gray-900/50 rounded-xl p-3 sm:p-4 border border-gray-800">
+      <p class="text-xs sm:text-sm font-medium text-gray-400 mb-3">Preview</p>
+      <div class="flex justify-center">
+       <canvas id="strip-canvas" width="240" height="720" class="strip-shadow rounded-lg max-h-64 sm:max-h-80 w-full max-w-[150px]"></canvas>
+      </div>
+     </div><!-- Actions -->
+     <div class="flex gap-1.5 sm:gap-2 flex-wrap">
+      <button onclick="downloadStrip()" id="download-btn" class="flex-1 min-w-[120px] px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-pink-600 to-violet-600 text-white font-medium rounded-xl hover:from-pink-500 hover:to-violet-500 transition text-xs sm:text-sm disabled:opacity-40" disabled> <i data-lucide="download" class="w-3 h-3 sm:w-4 sm:h-4 inline mr-1"></i> Download </button>
+     </div>
+    </section>
+   </main><!-- Footer -->
+   <footer class="w-full bg-gray-900/50 border-t border-gray-800 px-3 sm:px-6 py-3 sm:py-4 text-center text-xs sm:text-sm text-gray-400">
+    <p id="footer-text">© 2024 Pic Four You. All moments matter!</p>
+   </footer><!-- Share Modal -->
+   <div id="share-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 modal-overlay">
+    <div class="bg-gray-900 rounded-2xl p-6 sm:p-8 max-w-sm w-full modal-content border border-gray-800">
+     <div class="text-center mb-6">
+      <i data-lucide="check-circle" class="w-12 h-12 text-green-400 mx-auto mb-3"></i>
+      <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Strip Downloaded!</h3>
+      <p class="text-sm text-gray-400">Share your photo strip on social media</p>
+     </div>
+     <div class="flex flex-col gap-3">
+      <button onclick="shareToFacebook()" class="w-full px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2"> <i data-lucide="facebook" class="w-5 h-5"></i> Share to Facebook </button> <button onclick="shareToMessenger()" class="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2"> <i data-lucide="message-circle" class="w-5 h-5"></i> Share to Messenger </button> <button onclick="closeShareModal()" class="w-full px-4 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold rounded-xl transition"> Done </button>
+     </div>
+    </div>
+   </div><!-- Toast -->
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 sm:px-5 py-3 bg-gray-800 border border-gray-700 rounded-xl text-xs sm:text-sm text-white shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50"></div>
+  </div>
+  <script>
+    // State
+    let photos = [];
+    let stream = null;
+    let currentTemplate = 'classic';
+    let stripConfig = { bg: '#ffffff', border: '#000000', text: '#000000', style: 'classic' };
+
+    const templates = {
+      classic: { bg: '#ffffff', border: '#000000', text: '#333333', style: 'classic' },
+      retro: { bg: '#fef3c7', border: '#92400e', text: '#78350f', style: 'classic' },
+      noir: { bg: '#111111', border: '#444444', text: '#ffffff', style: 'classic' },
+      pink: { bg: '#fce7f3', border: '#ec4899', text: '#9d174d', style: 'classic' },
+      neon: { bg: '#0f172a', border: '#22d3ee', text: '#22d3ee', style: 'classic' },
+      film: { bg: '#1a1a1a', border: '#ffd700', text: '#ffd700', style: 'film' },
+      polaroid: { bg: '#f5f1de', border: '#e8dcc8', text: '#2c2c2c', style: 'polaroid' },
+      vhs: { bg: '#1f1f3d', border: '#00ff00', text: '#00ff00', style: 'classic' },
+      glitch: { bg: '#ffffff', border: '#ff00ff', text: '#00ffff', style: 'classic' }
+    };
+
+    // Camera
+    async function initCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+        const video = document.getElementById('camera-feed');
+        video.srcObject = stream;
+        document.getElementById('no-camera').classList.add('hidden');
+        document.getElementById('permission-banner').classList.add('hidden');
+        document.getElementById('capture-btn').disabled = false;
+        showToast('✅ Camera enabled!');
+      } catch (e) {
+        console.error('Camera error:', e);
+        document.getElementById('no-camera').classList.remove('hidden');
+        document.getElementById('permission-banner').classList.remove('hidden');
+        document.getElementById('capture-btn').disabled = true;
+        showToast('❌ Camera permission denied. Click Enable Camera to try again.');
+      }
+    }
+
+    function requestCameraAgain() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      initCamera();
+    }
+
+    function capturePhoto() {
+      if (photos.length >= 4) return showToast('All 4 photos captured! Reset to start over.');
+      const video = document.getElementById('camera-feed');
+      const canvas = document.getElementById('snap-canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      photos.push(canvas.toDataURL('image/jpeg', 0.9));
+
+      const flash = document.getElementById('flash-overlay');
+      flash.style.opacity = '1';
+      flash.classList.add('capture-flash');
+      setTimeout(() => { flash.style.opacity = '0'; flash.classList.remove('capture-flash'); }, 300);
+
+      updateThumbnails();
+      renderStrip();
+      document.getElementById('photo-count').textContent = `${photos.length} / 4 captured`;
+
+      if (photos.length === 4) {
+        document.getElementById('download-btn').disabled = false;
+        showToast('🎉 All photos captured! Customize your strip.');
+      }
+    }
+
+    function resetPhotos() {
+      photos = [];
+      updateThumbnails();
+      renderStrip();
+      document.getElementById('photo-count').textContent = '0 / 4 captured';
+      document.getElementById('download-btn').disabled = true;
+    }
+
+    function updateThumbnails() {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`thumb-${i}`);
+        if (photos[i]) {
+          el.innerHTML = `<img src="${photos[i]}" class="w-full h-full object-cover">`;
+          el.classList.remove('border-dashed', 'border-gray-700');
+          el.classList.add('border-solid', 'border-pink-500/50');
+        } else {
+          el.innerHTML = `${i + 1}`;
+          el.classList.add('border-dashed', 'border-gray-700');
+          el.classList.remove('border-solid', 'border-pink-500/50');
+        }
+      }
+    }
+
+    // Templates
+    function applyTemplate(name) {
+      currentTemplate = name;
+      stripConfig = { ...templates[name] };
+      document.getElementById('custom-bg').value = stripConfig.bg;
+      document.getElementById('custom-border').value = stripConfig.border;
+      document.getElementById('custom-text').value = stripConfig.text;
+      document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-tmpl="${name}"]`).classList.add('active');
+      renderStrip();
+    }
+
+    function applyCustom() {
+      stripConfig.bg = document.getElementById('custom-bg').value;
+      stripConfig.border = document.getElementById('custom-border').value;
+      stripConfig.text = document.getElementById('custom-text').value;
+      document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+      renderStrip();
+    }
+
+    // Render strip
+    function renderStrip() {
+      const canvas = document.getElementById('strip-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = 240, h = 720;
+      const padding = 12;
+      const photoH = (h - padding * 6 - 30) / 4;
+      const photoW = w - padding * 2;
+      const filter = document.getElementById('photo-filter').value;
+      const label = document.getElementById('strip-label').value || 'Pic Four You';
+      const style = stripConfig.style || 'classic';
+
+      ctx.fillStyle = stripConfig.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Film strip holes for film template
+      if (style === 'film') {
+        ctx.fillStyle = '#000000';
+        for (let i = 0; i < 8; i++) {
+          ctx.fillRect(5, 60 + i * 85, 8, 8);
+          ctx.fillRect(w - 13, 60 + i * 85, 8, 8);
+        }
+      }
+
+      // Polaroid white space for polaroid template
+      if (style === 'polaroid') {
+        ctx.fillStyle = stripConfig.bg;
+        ctx.fillRect(padding, h - 45, w - padding * 2, 35);
+      }
+
+      ctx.strokeStyle = stripConfig.border;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+
+      for (let i = 0; i < 4; i++) {
+        const x = padding;
+        const y = padding + i * (photoH + padding);
+
+        if (photos[i]) {
+          const img = new Image();
+          img.src = photos[i];
+          ctx.save();
+          if (filter !== 'none') ctx.filter = filter;
+          ctx.drawImage(img, x, y, photoW, photoH);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = stripConfig.border + '22';
+          ctx.fillRect(x, y, photoW, photoH);
+          ctx.fillStyle = stripConfig.text + '66';
+          ctx.font = '14px Outfit';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Photo ${i + 1}`, w / 2, y + photoH / 2 + 5);
+        }
+
+        ctx.strokeStyle = stripConfig.border;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, photoW, photoH);
+      }
+
+      ctx.fillStyle = stripConfig.text;
+      ctx.font = '600 14px Outfit';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, w / 2, h - 12);
+    }
+
+    // Download & Share
+    function downloadStrip() {
+      const canvas = document.getElementById('strip-canvas');
+      const link = document.createElement('a');
+      link.download = 'pic-four-you-strip.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('📥 Strip downloaded!');
+      showShareModal();
+    }
+
+    function showShareModal() {
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    function shareToFacebook() {
+      const canvas = document.getElementById('strip-canvas');
+      canvas.toBlob(blob => {
+        if (navigator.share) {
+          const file = new File([blob], 'pic-four-you.png', { type: 'image/png' });
+          navigator.share({ title: 'Pic Four You', text: 'Check out my photo strip!', files: [file] }).then(() => {
+            closeShareModal();
+            showToast('✅ Shared to Facebook!');
+          }).catch(() => {});
+        } else {
+          window.open('https://www.facebook.com/sharer/sharer.php?quote=Check+out+my+photo+strip+from+Pic+Four+You!', '_blank', 'noopener,noreferrer');
+          closeShareModal();
+          showToast('Opening Facebook...');
+        }
+      });
+    }
+
+    function shareToMessenger() {
+      const canvas = document.getElementById('strip-canvas');
+      canvas.toBlob(blob => {
+        if (navigator.share) {
+          const file = new File([blob], 'pic-four-you.png', { type: 'image/png' });
+          navigator.share({ title: 'Pic Four You', files: [file] }).then(() => {
+            closeShareModal();
+            showToast('✅ Shared to Messenger!');
+          }).catch(() => {});
+        } else {
+          window.open('https://www.facebook.com/dialog/send?link=&redirect_uri=' + encodeURIComponent(window.location.href), '_blank', 'noopener,noreferrer');
+          closeShareModal();
+          showToast('Opening Messenger...');
+        }
+      });
+    }
+
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-4');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => { t.classList.add('opacity-0', 'translate-y-4'); t.classList.remove('opacity-100', 'translate-y-0'); }, 3000);
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      site_title: 'Pic Four You',
+      tagline: 'Capture moments, create memories',
+      footer_text: '© 2024 Pic Four You. All moments matter!',
+      background_color: '#030712',
+      surface_color: '#111827',
+      text_color: '#f3f4f6',
+      primary_action: '#db2777',
+      secondary_action: '#7c3aed',
+      font_family: 'Outfit',
+      font_size: 16
+    };
+
+    function applyConfig(config) {
+      document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('footer-text').textContent = config.footer_text || defaultConfig.footer_text;
+
+      const font = config.font_family || defaultConfig.font_family;
+      document.body.style.fontFamily = `${font}, sans-serif`;
+
+      const size = config.font_size || defaultConfig.font_size;
+      document.getElementById('site-title').style.fontSize = `${size * 1.3}px`;
+      document.getElementById('tagline').style.fontSize = `${size * 0.875}px`;
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => { applyConfig(config); },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+          { get: () => config.secondary_action || defaultConfig.secondary_action, set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } }
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['site_title', config.site_title || defaultConfig.site_title],
+        ['tagline', config.tagline || defaultConfig.tagline],
+        ['footer_text', config.footer_text || defaultConfig.footer_text]
+      ])
+    });
+
+    // Init
+    initCamera();
+    renderStrip();
+    lucide.createIcons();
+
+    // Theme management
+    function toggleTheme() {
+      const body = document.body;
+      const isDark = body.classList.contains('light-mode');
+      const btn = document.getElementById('theme-toggle');
+      
+      if (isDark) {
+        body.classList.remove('light-mode');
+        localStorage.setItem('theme', 'dark');
+        btn.innerHTML = '<i data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>';
+      } else {
+        body.classList.add('light-mode');
+        localStorage.setItem('theme', 'light');
+        btn.innerHTML = '<i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>';
+      }
+      
+      lucide.createIcons();
+    }
+
+    // Load theme preference on startup
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      const body = document.body;
+      const btn = document.getElementById('theme-toggle');
+      
+      if (savedTheme === 'light') {
+        body.classList.add('light-mode');
+        btn.innerHTML = '<i data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>';
+      } else {
+        body.classList.remove('light-mode');
+        btn.innerHTML = '<i data-lucide="sun" class="w-4 h-4 sm:w-5 sm:h-5"></i>';
+      }
+      
+      lucide.createIcons();
+    }
+
+    loadTheme();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f85364a40f8ba0b',t:'MTc3ODIwOTIwNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
